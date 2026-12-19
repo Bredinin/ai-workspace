@@ -1,0 +1,11 @@
+{
+  "workspacesRoot": "C:/Workspaces",
+  "agents": {
+    "codex": { "enabled": true, "home": "~/.codex" },
+    "strata": { "enabled": true, "home": "~/.strata" }
+  },
+  "projects": {
+    "neolant-ddrc": "DD-RadCalc-IT/Neolant.DDRC",
+    "eldabaa-platform": "ELDabaa-platform"
+  }
+}

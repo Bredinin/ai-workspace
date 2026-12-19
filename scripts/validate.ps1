@@ -9,6 +9,19 @@ $skills = @{}
 $documents = @{}
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
 
+. (Join-Path $PSScriptRoot 'targets.ps1')
+try {
+    $config = Get-WorkspaceConfig
+    $null = Select-WorkspaceTargets -Config $config -All
+    foreach ($id in $config.Projects.Keys) {
+        if (!(Test-Path -LiteralPath (Join-Path $root "projects/$id/AGENTS.md") -PathType Leaf)) {
+            $issues.Add("config/projects.json — нет projects/$id/AGENTS.md")
+        }
+    }
+} catch {
+    $issues.Add("Конфигурация — $($_.Exception.Message)")
+}
+
 function Read-WorkspaceDocument([string]$Path) {
     $file = Join-Path $root $Path
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
@@ -90,6 +103,9 @@ foreach ($path in 'AGENTS.md', 'instructions/global.md', 'instructions/workspace
 }
 $locations = @{ 'skills' = '' }
 foreach ($project in Get-ChildItem -LiteralPath (Join-Path $root 'projects') -Directory) {
+    if ($config -and $config.Projects.Keys -cnotcontains $project.Name) {
+        $issues.Add("config/projects.json — отсутствует проект '$($project.Name)'")
+    }
     $base = "projects/$($project.Name)"
     $documents["$base/AGENTS.md"] = Read-WorkspaceDocument "$base/AGENTS.md"
     if (Test-Path -LiteralPath (Join-Path $project.FullName 'skills')) {

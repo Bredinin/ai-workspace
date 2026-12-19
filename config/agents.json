@@ -1,0 +1,26 @@
+{
+  "defaultAgent": "codex",
+  "agents": {
+    "codex": {
+      "home": "~/.codex",
+      "homeEnv": "CODEX_HOME",
+      "homeParameter": "CodexHome",
+      "global": "AGENTS.md",
+      "skills": "skills",
+      "workspaces": "AGENTS.md",
+      "projectInstructions": "AGENTS.md",
+      "projectSkills": ".agents/skills",
+      "retired": ["csharp-switch-spacing", "fluentvalidation-messages", "http-handler-repositories"]
+    },
+    "strata": {
+      "home": "~/.strata",
+      "homeEnv": "STRATA_HOME",
+      "homeParameter": "StrataHome",
+      "global": "data/agent/home/AGENTS.md",
+      "skills": "data/skills",
+      "workspaces": "AGENTS.md",
+      "projectInstructions": "AGENTS.md",
+      "projectSkills": ".agents/skills"
+    }
+  }
+}

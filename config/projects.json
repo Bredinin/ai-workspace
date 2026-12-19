@@ -1,0 +1,11 @@
+{
+  "neolant-ddrc": {
+    "rootParameter": "DdrcRoot",
+    "path": "DD-RadCalc-IT/Neolant.DDRC"
+  },
+  "eldabaa-platform": {
+    "rootParameter": "EldabaaRoot",
+    "path": "ELDabaa-platform",
+    "retired": ["csharp-guard-spacing"]
+  }
+}

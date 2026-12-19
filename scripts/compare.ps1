@@ -1,19 +1,21 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
+    [string[]]$Agent,
+    [string[]]$Project,
+    [string[]]$Scope,
+    [switch]$All,
+    [switch]$Interactive,
     [string]$WorkspacesRoot,
-    [string]$CodexHome = $env:CODEX_HOME,
+    [string]$CodexHome,
+    [string]$StrataHome,
     [string]$DdrcRoot,
     [string]$EldabaaRoot,
     [switch]$DifferencesOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-if (!$WorkspacesRoot) { $WorkspacesRoot = Split-Path -Parent $root }
-if (!$CodexHome) { $CodexHome = Join-Path $HOME '.codex' }
-if (!$DdrcRoot) { $DdrcRoot = Join-Path $WorkspacesRoot 'DD-RadCalc-IT/Neolant.DDRC' }
-if (!$EldabaaRoot) { $EldabaaRoot = Join-Path $WorkspacesRoot 'ELDabaa-platform' }
+. (Join-Path $PSScriptRoot 'targets.ps1')
 $counts = [ordered]@{ OK = 0; MODIFIED = 0; NEW = 0; OBSOLETE = 0; LOCAL_ONLY = 0; ERROR = 0 }
 
 function Write-Comparison([string]$Status, [string]$Path) {
@@ -94,25 +96,33 @@ function Compare-SkillDirectory([string]$Source, [string]$Target, [string[]]$Ret
     }
 }
 
-$areas = @(
-    @{ Root = $CodexHome; Rules = 'instructions/global.md'; Skills = 'skills'; Retired = @('csharp-switch-spacing', 'fluentvalidation-messages', 'http-handler-repositories') }
-    @{ Root = $WorkspacesRoot; Rules = 'instructions/workspaces.md' }
-    @{ Root = $DdrcRoot; Rules = 'projects/neolant-ddrc/AGENTS.md'; Skills = '.agents/skills' }
-    @{ Root = $EldabaaRoot; Rules = 'projects/eldabaa-platform/AGENTS.md'; Skills = '.agents/skills'; Retired = 'csharp-guard-spacing' }
-)
+try {
+    $config = Get-WorkspaceConfig -Overrides $PSBoundParameters
+    $targets = @(Select-WorkspaceTargets -Config $config -Agent $Agent -Project $Project -Scope $Scope -All:$All -Interactive:$Interactive)
+    if (!$targets.Count) {
+        Write-Output 'Сравнение отменено.'
+        exit 0
+    }
+} catch {
+    Write-Comparison ERROR $_.Exception.Message
+    exit 2
+}
 
-foreach ($area in $areas) {
+$unavailable = @{}
+foreach ($item in $targets) {
+    if ($unavailable[$item.Root]) { continue }
     try {
-        $directory = Get-Item -LiteralPath $area.Root -Force
-        if (!$directory.PSIsContainer) { throw "Ожидался каталог $($area.Root)" }
-        $source = Join-Path $root $area.Rules
-        Compare-WorkspaceFile $source (Join-Path $directory.FullName 'AGENTS.md')
-        if ($area.Skills) {
-            $base = if ($area.Skills -eq 'skills') { $root } else { Split-Path -Parent $source }
-            Compare-SkillDirectory (Join-Path $base 'skills') (Join-Path $directory.FullName $area.Skills) $area.Retired
+        if (!(Test-Path -LiteralPath $item.Root -PathType Container)) {
+            $unavailable[$item.Root] = $true
+            throw "Каталог недоступен: $($item.Root)"
+        }
+        if ($item.Scope -like '*Skills') {
+            Compare-SkillDirectory $item.Source $item.Target $item.Retired
+        } else {
+            Compare-WorkspaceFile $item.Source $item.Target
         }
     } catch {
-        Write-Comparison ERROR "$($area.Root) — $($_.Exception.Message)"
+        Write-Comparison ERROR "$($item.Target) — $($_.Exception.Message)"
     }
 }
 
