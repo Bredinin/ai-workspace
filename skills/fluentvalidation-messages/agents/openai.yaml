@@ -1,4 +1,0 @@
-interface:
-  display_name: "Сообщения FluentValidation"
-  short_description: "Когда использовать WithMessage в валидаторах C#"
-  default_prompt: "Используй $fluentvalidation-messages для проверки сообщений об ошибках в валидаторах FluentValidation."

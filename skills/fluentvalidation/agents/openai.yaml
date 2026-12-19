@@ -1,0 +1,4 @@
+interface:
+  display_name: "Валидация запросов через FluentValidation"
+  short_description: "Границы валидации запросов и сообщения об ошибках в C#"
+  default_prompt: "Используй $fluentvalidation, чтобы разделить проверки между валидатором и обработчиком и проверить сообщения об ошибках."

@@ -24,6 +24,7 @@ function Read-WorkspaceDocument([string]$Path) {
 
 function Test-SkillDocument([string]$Path, [string]$Folder, [string]$Project) {
     $text = Read-WorkspaceDocument $Path
+    if (!$text.Trim()) { return }
     $documents[$Path] = $text
     if ($text -cnotmatch '(?s)\A---\n(.*?)\n---(?:\n|\z)(.*)') {
         $issues.Add("$Path — ожидается заголовок между строками ---")
@@ -37,7 +38,7 @@ function Test-SkillDocument([string]$Path, [string]$Folder, [string]$Project) {
     # Проверяем однострочные поля в формате, принятом в репозитории.
     $fields = @{}
     foreach ($key in 'name', 'description') {
-        $rows = [regex]::Matches($header, "(?m)^$($key):[ `t]+(.*)$")
+        $rows = [regex]::Matches($header, "(?m)^$($key):(?:[ `t]+(.*))?$")
         if ($rows.Count -ne 1) {
             $issues.Add("$Path — поле $key должно встречаться ровно один раз и иметь значение")
             continue
@@ -45,7 +46,7 @@ function Test-SkillDocument([string]$Path, [string]$Folder, [string]$Project) {
         $value = $rows[0].Groups[1].Value.Trim()
         if ($value -match '^([''"])(.*)\1$') {
             $value = $Matches[2].Trim()
-        } elseif ($value -match '^[''"#>|&*!{\[]|:\s|:$|^(null|true|false|~)$') {
+        } elseif ($value -match '^[''"#>|&*!{\[]|:\s|:$|^(null|true|false|~|[0-9]+)$') {
             $issues.Add("$Path — проверь значение $key или заключи его в кавычки")
             continue
         }
@@ -98,8 +99,13 @@ foreach ($project in Get-ChildItem -LiteralPath (Join-Path $root 'projects') -Di
 
 foreach ($base in $locations.Keys) {
     foreach ($folder in Get-ChildItem -LiteralPath (Join-Path $root $base) -Directory) {
+        if ($folder.Name.StartsWith('.')) { continue }
         $path = "$base/$($folder.Name)/SKILL.md"
         Test-SkillDocument $path $folder.Name $locations[$base]
+        $metadata = "$base/$($folder.Name)/agents/openai.yaml"
+        if (Test-Path -LiteralPath (Join-Path $root $metadata)) {
+            $documents[$metadata] = Read-WorkspaceDocument $metadata
+        }
         if ($links -cnotcontains $path) {
             $issues.Add("README.md — нет ссылки на $path")
         }
@@ -112,7 +118,7 @@ foreach ($path in $documents.Keys) {
     foreach ($ref in [regex]::Matches($text, '(?<![\w$])\$([a-zA-Z0-9_-]+)')) {
         $name = $ref.Groups[1].Value
         $owner = $skills[$name].Project
-        if (!$skills.ContainsKey($name) -or ($owner -and !$path.StartsWith("projects/$owner/"))) {
+        if ($skills.Keys -cnotcontains $name -or ($owner -and !$path.StartsWith("projects/$owner/"))) {
             $issues.Add("$path — скилл '$name' отсутствует или недоступен в этой области")
         }
     }

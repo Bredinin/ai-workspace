@@ -1,6 +1,6 @@
 ---
 name: csharp-formatting
-description: Применяй при работе с пустыми строковыми значениями и операторами switch в C#, а также при оформлении вызовов методов и конструкторов C# в проектах Workspaces.
+description: Применяй при работе с пустыми строковыми значениями, операторами и выражениями switch в C#, а также при оформлении вызовов методов и конструкторов C# в проектах Workspaces.
 ---
 
 # Форматирование C#
@@ -16,6 +16,20 @@ string hash = string.Empty;
 ## Секции switch
 
 В операторе `switch` оставляй ровно одну пустую строку между соседними секциями, в том числе перед `default`. Если несколько меток `case` ведут к общему телу, пиши их подряд.
+
+## Ветки выражения switch
+
+В выражении `switch` отделяй завершающую ветку `_ => throw ...` от предыдущей ровно одной пустой строкой. Обычные ветки пиши подряд.
+
+```csharp
+Expression<Func<LogAuditEvent, object?>>[] SortKeys(LogAuditSortField field) => field switch
+{
+    LogAuditSortField.Date => [x => x.Date],
+    LogAuditSortField.Id => [x => x.Id],
+
+    _ => throw new UnsupportedEnumValueException(field)
+};
+```
 
 ## Вызовы с переносом аргументов
 
