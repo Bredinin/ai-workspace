@@ -91,27 +91,7 @@ function Get-WorkspaceConfig {
     }
 }
 
-function Read-WorkspaceChoice([string]$Title, [string[]]$Items, [string[]]$Defaults, [hashtable]$Labels = @{}) {
-    Write-Host "`n$Title"
-    for ($i = 0; $i -lt $Items.Count; $i++) {
-        $mark = if ($Items[$i] -in $Defaults) { 'x' } else { ' ' }
-        $label = $Items[$i]
-        if ($Labels[$label]) { $label = "$($Labels[$label]) ($label)" }
-        Write-Host "  $($i + 1). [$mark] $label"
-    }
-    while ($true) {
-        $answer = Read-Host 'Номера через запятую, Enter — отмеченные, * — все, q — отмена'
-        if ($null -eq $answer -or $answer.Trim() -eq 'q') { return }
-        if (!$answer.Trim()) { return $Defaults }
-        if ($answer.Trim() -eq '*') { return $Items }
-        $numbers = $answer.Trim() -split '[,\s]+'
-        $invalid = $numbers | Where-Object { $_ -notmatch '^[1-9][0-9]{0,3}$' -or [int]$_ -gt $Items.Count }
-        if ($null -eq $invalid) {
-            return $numbers | Select-Object -Unique | ForEach-Object { $Items[([int]$_ - 1)] }
-        }
-        Write-Host 'Проверь номера пунктов.'
-    }
-}
+. (Join-Path $PSScriptRoot 'menu.ps1')
 
 function Select-WorkspaceTargets {
     param(
@@ -123,20 +103,11 @@ function Select-WorkspaceTargets {
         throw 'Выбери один режим — -All, -Interactive или фильтры -Agent, -Project, -Scope'
     }
     if ($Interactive) {
-        $Scope = @(Read-WorkspaceChoice 'Что сравнить' $Config.Scopes $Config.Scopes @{
-            Global = 'Личные инструкции'
-            Workspaces = 'Общие правила рабочей области'
-            Skills = 'Личные скиллы'
-            ProjectInstructions = 'Инструкции проектов'
-            ProjectSkills = 'Скиллы проектов'
-        })
-        if (!$Scope) { return }
-        $Agent = @(Read-WorkspaceChoice 'Агенты' $Config.Agents.Keys $Config.DefaultAgent)
-        if (!$Agent) { return }
-        if ($Scope -match '^Project') {
-            $Project = @(Read-WorkspaceChoice 'Проекты' $Config.Projects.Keys $Config.Projects.Keys)
-            if (!$Project) { return }
-        }
+        $selection = Read-WorkspaceMenu $Config
+        if (!$selection) { return }
+        $Scope = $selection.Scope
+        $Agent = $selection.Agent
+        $Project = $selection.Project
     }
     # При запуске через powershell -File списки приходят одной строкой.
     if ($Agent) { $Agent = $Agent -split '\s*,\s*' }
