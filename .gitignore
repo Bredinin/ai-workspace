@@ -1,0 +1,15 @@
+# Локальные настройки IDE
+.idea/
+.vs/
+*.user
+*.suo
+
+# Локальные параметры и секреты
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.toml
+auth.json
+*.pfx
+*.key
