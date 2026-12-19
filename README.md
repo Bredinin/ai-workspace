@@ -19,6 +19,7 @@ Personal AI development environment with reusable agent instructions, skills, MC
 
 | Скилл | Когда использовать |
 | --- | --- |
+| [csharp-dependency-injection](skills/csharp-dependency-injection/SKILL.md) | Регистрация зависимостей через `ServiceCollectionExtensions` и внедрение через конструктор |
 | [csharp-formatting](skills/csharp-formatting/SKILL.md) | Пустые строки (`string.Empty`), оформление операторов и выражений `switch`, перенос аргументов вызовов C# |
 | [csharp-task-naming](skills/csharp-task-naming/SKILL.md) | Имена методов Task и семантика Immediately |
 | [fluentvalidation](skills/fluentvalidation/SKILL.md) | Валидация запроса, бизнес-проверки в обработчике и выбор сообщений FluentValidation |
