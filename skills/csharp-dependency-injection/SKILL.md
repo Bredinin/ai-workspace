@@ -1,13 +1,13 @@
 ---
 name: csharp-dependency-injection
-description: Применяй при создании, подключении и ревью обработчиков, сервисов и репозиториев в C# для регистрации зависимостей в IServiceCollection и внедрения через конструктор.
+description: Применяй при создании, подключении и ревью обработчиков, сервисов и репозиториев в C# для регистрации зависимостей в IServiceCollection, внедрения через конструктор и именования приватных полей экземпляра.
 ---
 
 # Регистрация и внедрение зависимостей в C#
 
 ## Контракт и реализация
 
-Объявляй публичный интерфейс и следом в том же файле размещай его реализацию в виде `internal sealed class`. В потребителях запрашивай интерфейс через конструктор. Вид конструктора выбирай по правилам проекта.
+Объявляй публичный интерфейс и следом в том же файле размещай его реализацию в виде `internal sealed class`. В потребителях запрашивай интерфейс через конструктор, если проект не предусматривает другой способ внедрения. Вид конструктора выбирай по правилам проекта.
 
 ```csharp
 public interface IGetOrderHandler
@@ -18,6 +18,25 @@ public interface IGetOrderHandler
 internal sealed class GetOrderHandler(IOrderRepository orders) : IGetOrderHandler
 {
     public Task<Order?> Handle(Guid id, CancellationToken ct) => orders.GetById(id, ct);
+}
+```
+
+## Поля и параметры конструктора
+
+Приватные поля экземпляра именуй в стиле `_camelCase`. Используй `readonly`, если поле не требует переприсваивания после создания объекта.
+
+В обычном конструкторе сохраняй внедряемые зависимости в полях `private readonly`. Для параметра используй то же имя без начального подчёркивания.
+
+```csharp
+private readonly IOrderRepository _orderRepository;
+private readonly IAppLocalizer _appLocalizer;
+
+public GetOrderHandler(
+    IOrderRepository orderRepository,
+    IAppLocalizer appLocalizer)
+{
+    _orderRepository = orderRepository;
+    _appLocalizer = appLocalizer;
 }
 ```
 
