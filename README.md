@@ -21,9 +21,11 @@ Personal AI development environment with reusable agent instructions, skills, MC
 | --- | --- |
 | [csharp-contracts](skills/csharp-contracts/SKILL.md) | Позиционные `record` с первичным конструктором для DTO, запросов и ответов |
 | [csharp-dependency-injection](skills/csharp-dependency-injection/SKILL.md) | Регистрация через `ServiceCollectionExtensions`, внедрение через конструктор и именование полей |
-| [csharp-formatting](skills/csharp-formatting/SKILL.md) | Доступность классов и оформление файлов C#, сигнатур, вызовов, инициализаторов, досрочного выхода, тернарных выражений, `switch` и `string.Empty` |
-| [csharp-task-naming](skills/csharp-task-naming/SKILL.md) | Имена методов с `Task`, суффикс `Immediately` и параметр `CancellationToken` |
-| [csharp-testing](skills/csharp-testing/SKILL.md) | Тесты на C# с NUnit и AutoFixture, приоритет интеграционных тестов и секции Arrange, Act, Asserts |
+| [csharp-formatting](skills/csharp-formatting/SKILL.md) | Доступность классов, имена констант и полей `static readonly`, оформление файлов C#, `var`, `using`, `enum`, сигнатур, вызовов, досрочных выходов и выражений |
+| [csharp-linq-collections](skills/csharp-linq-collections/SKILL.md) | Цепочки LINQ, отложенное выполнение, выбор между массивом и списком, пустые коллекции `[]` и `?? []` |
+| [csharp-operation-results](skills/csharp-operation-results/SKILL.md) | Несколько ожидаемых исходов операции в C# через `abstract record`, вложенные варианты и сопоставление с образцом |
+| [csharp-task-naming](skills/csharp-task-naming/SKILL.md) | Имена методов с `Task`, суффикс `Immediately` и последний параметр `CancellationToken ct` |
+| [csharp-testing](skills/csharp-testing/SKILL.md) | Тесты на C# с NUnit и AutoFixture, приоритет интеграционных тестов, оформление классов, имена методов, `Assert.That` и секции Arrange, Act, Asserts |
 | [fluentvalidation](skills/fluentvalidation/SKILL.md) | Валидация запроса, бизнес-проверки в обработчике и выбор сообщений FluentValidation |
 | [handler-locks](skills/handler-locks/SKILL.md) | Блокировки в конкурирующих обработчиках |
 | [postgres-sql-migrations](skills/postgres-sql-migrations/SKILL.md) | SQL в миграциях FluentMigrator |
@@ -38,6 +40,7 @@ Personal AI development environment with reusable agent instructions, skills, MC
 | --- | --- |
 | [angular-server-pagination](projects/neolant-ddrc/skills/angular-server-pagination/SKILL.md) | Серверная пагинация в Angular и AG Grid |
 | [business-errors](projects/neolant-ddrc/skills/business-errors/SKILL.md) | Коды и локализация бизнес-ошибок, исключения для неподдерживаемых значений и типов в `switch` |
+| [ef-core-configurations](projects/neolant-ddrc/skills/ef-core-configurations/SKILL.md) | Конфигурации сущностей EF Core в Client и Server, имена объектов PostgreSQL и регистрация в контексте |
 | [http-controllers](projects/neolant-ddrc/skills/http-controllers/SKILL.md) | Внедрение обработчиков и возврат результатов в HTTP-контроллерах |
 | [http-request-validation](projects/neolant-ddrc/skills/http-request-validation/SKILL.md) | Валидация входящих запросов через FluentValidation |
 

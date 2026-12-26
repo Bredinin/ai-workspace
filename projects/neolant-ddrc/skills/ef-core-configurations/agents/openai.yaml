@@ -1,0 +1,3 @@
+interface:
+  display_name: "Конфигурации EF Core в DDRC"
+  short_description: "Сопоставление сущностей и регистрация в Client и Server"

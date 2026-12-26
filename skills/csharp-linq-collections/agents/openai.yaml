@@ -1,0 +1,3 @@
+interface:
+  display_name: "LINQ и коллекции в C#"
+  short_description: "Цепочки LINQ, массивы, списки и пустые коллекции"

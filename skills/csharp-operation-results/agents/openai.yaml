@@ -1,0 +1,3 @@
+interface:
+  display_name: "Результаты операций в C#"
+  short_description: "Варианты результата через вложенные record и обработка в switch"
